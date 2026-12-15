@@ -1,238 +1,107 @@
-# 🤖 Multi-Modal Chatbot using Google Gemini AI
+# Multimodal Chatbot (Text + Image) with Google Gemini
 
-## 📌 Overview
+A command-line chatbot that takes text questions and image files and answers them with the Google Gemini API.
 
-The **Multi-Modal Chatbot** is an AI-powered conversational system capable of understanding **both text and image inputs**.
-Unlike traditional chatbots that only process text, this chatbot integrates **Google Gemini AI** to analyze images and generate intelligent responses based on visual and textual information.
+## Problem
 
-The chatbot runs through a **command-line interface (CLI)** where users can interact with the AI, ask questions, and upload images for analysis.
+A text-only chatbot can't answer questions about a photo, screenshot or diagram. This project wraps a multimodal LLM in a small terminal app so one session can handle both text conversation and image questions.
 
-This project demonstrates how **multimodal AI systems** can combine **natural language processing and computer vision** to create more advanced conversational interfaces.
+## How it works
 
----
-
-## ✨ Features
-
-* 💬 **Text Interaction**
-  Users can chat with the AI using natural language.
-
-* 🖼 **Image Understanding**
-  Upload an image and ask questions about it.
-
-* 🔄 **Conversation History**
-  Maintains previous messages for contextual responses.
-
-* ⚡ **Command-based Interface**
-  Simple commands make the chatbot easy to use.
-
-* 🔍 **Image Validation**
-  Supports `.jpg`, `.png`, and `.webp` image formats.
-
----
-
-## 🧠 Technologies Used
-
-* **Python**
-* **Google Gemini AI API**
-* **Pillow (Image Processing)**
-* **Colorama (Terminal UI)**
-* **Python Dotenv**
-* **Requests Library**
-
----
-
-## 📂 Project Structure
-
-```
-multimodal-chatbot
-│
-├── app.py                 # Main chatbot application
-├── requirements.txt       # Project dependencies
-├── README.md              # Project documentation
-├── .gitignore             # Ignored files
-│
-├── utils
-│   ├── gemini_helper.py   # Gemini API communication
-│   └── image_handler.py   # Image processing functions
-│
-├── assets
-│   └── sample.jpg         # Sample image for testing
-│
-└── screenshots
-    ├── chatbot_start.png
-    ├── text_chat.png
-    └── image_analysis.png
+```mermaid
+flowchart LR
+    U[User in terminal] --> A[app.py<br/>command loop]
+    A -- text --> T[chat_text<br/>start_chat with history]
+    A -- /image path question --> V[image_handler<br/>validate + read bytes]
+    V --> I[chat_image<br/>generate_content with image]
+    T --> G[(Gemini API)]
+    I --> G
+    G --> A
+    A --> H[In-memory history list]
+    H --> T
 ```
 
----
+- `app.py` reads the API key from `.env`, runs the input loop and routes commands.
+- `utils/gemini_helper.py` creates the Gemini model and sends text (with prior history) or an image plus a question.
+- `utils/image_handler.py` checks the file extension and reads the image bytes.
 
-## ⚙️ Installation
+## Features (as implemented)
 
-### 1️⃣ Clone the Repository
+- Text chat. Earlier text turns are passed back to Gemini, so follow-up questions have context.
+- Image questions with `/image <path> <question>`. If no question is given, it asks Gemini to describe the image.
+- Supported image types: `.jpg`, `.jpeg`, `.png`, `.webp`, `.gif`.
+- `/clear` resets the conversation history; `/quit` or `/exit` ends the session.
+- API errors and missing files are caught and shown as messages instead of crashing the loop.
 
-```
-git clone https://github.com/yourusername/multimodal-chatbot.git
-cd multimodal-chatbot
-```
+## Tech stack
 
----
+Python 3.10+, Google Gemini API (`google-generativeai` SDK), Pillow, python-dotenv, colorama.
 
-### 2️⃣ Create Virtual Environment
+## Project structure
 
-```
-python -m venv venv
-```
-
-Activate the environment
-
-**Windows**
-
-```
-venv\Scripts\activate
-```
-
-**Mac/Linux**
-
-```
-source venv/bin/activate
+```text
+multimodal-chatbot-text-image/
+├── app.py                  # CLI loop and command routing
+├── utils/
+│   ├── gemini_helper.py    # Gemini client, text chat, image chat
+│   └── image_handler.py    # extension check and file loading
+├── assets/                 # sample image for testing
+├── screenshots/            # terminal screenshots
+├── requirements.txt
+└── .gitignore              # excludes .env and venv/
 ```
 
----
+## Setup
 
-### 3️⃣ Install Dependencies
-
-```
-pip install -r requirements.txt
-```
-
----
-
-### 4️⃣ Add Gemini API Key
-
-Create a `.env` file in the project folder:
-
-```
-GEMINI_API_KEY=your_api_key_here
-```
-
----
-
-## ▶️ Running the Chatbot
-
-Run the application using:
-
-```
-python app.py
-```
-
-You will see the chatbot interface in the terminal.
-
----
-
-## 💻 Available Commands
-
-| Command            | Description                |
-| ------------------ | -------------------------- |
-| Type anything      | Chat with the AI           |
-| `/image photo.jpg` | Analyze an image           |
-| `/clear`           | Clear conversation history |
-| `/quit`            | Exit chatbot               |
-
----
-
-## 🖼 Example Usage
-
-### Text Conversation
-
-```
-You: Hello
-Gemini: Hello! How can I help you today?
-```
-
----
-
-### Image Analysis
-
-```
-You: /image sample.jpg What do you see in this image?
-Gemini: The image appears to show...
-```
-
----
-
-## 📸 Demo
-
-### Chatbot Interface
-
-![Chatbot Start](screenshots/chatbot_start.png)
-
-### Text Chat
-
-![Text Chat](screenshots/text_chat.png)
-
-### Image Analysis
-
-![Image Analysis](screenshots/image_analysis.png)
-
----
-
-## 🎯 Expected Outcome
-
-The final system provides a **fully functional multi-modal chatbot** capable of:
-
-* Understanding user queries
-* Processing image inputs
-* Generating intelligent responses
-* Integrating visual and textual information
-
-This demonstrates the **practical application of multimodal AI systems in conversational interfaces**.
-
----
-
-## 🚀 Future Improvements
-
-* Web interface using **Flask or Streamlit**
-* Voice input and speech responses
-* Image generation using AI
-* Cloud deployment
-* Integration with knowledge bases
-
----
-
-## 📚 References
-
-* Google Gemini AI Documentation
-* Python Official Documentation
-* Pillow Library Documentation
-
-## How to Run the Project
-
-Follow these steps to run the chatbot on your system.
-
-### 1. Clone the Repository
+```bash
 git clone https://github.com/aabhachaudhari/multimodal-chatbot-text-image.git
-
-### 2. Open the Project Folder
 cd multimodal-chatbot-text-image
-
-### 3. Create a Virtual Environment
 python -m venv venv
-
-### 4. Activate the Virtual Environment
-
-Windows:
-venv\Scripts\activate
-
-Mac/Linux:
-source venv/bin/activate
-
-### 5. Install Dependencies
+# Windows: venv\Scripts\activate    macOS/Linux: source venv/bin/activate
 pip install -r requirements.txt
+```
 
-### 6. Add Gemini API Key
-Create a `.env` file and add:
+### Environment variables
 
+Create a `.env` file in the project folder (it is git-ignored):
+
+```
 GEMINI_API_KEY=your_api_key_here
+```
 
-### 7. Run the Chatbot
+Get a key from Google AI Studio. Never commit this file.
+
+## Run
+
+```bash
 python app.py
+```
+
+| Command | What it does |
+|---|---|
+| any text | chat with the model |
+| `/image photo.jpg What is in this picture?` | ask a question about an image |
+| `/clear` | clear conversation history |
+| `/quit` or `/exit` | exit |
+
+## Screenshots
+
+![Chatbot start](screenshots/chatbot_start.png)
+![Text chat](screenshots/text_chat.png)
+![Image analysis](screenshots/image_analysis.png)
+
+## Limitations
+
+- Image questions are sent on their own: the image call does not include earlier conversation history, although its question and answer are added to history afterwards.
+- History is kept in memory only and is lost when the program exits.
+- The model name is hard-coded in `utils/gemini_helper.py`.
+- Uses the `google-generativeai` SDK, which Google has replaced with the newer `google-genai` SDK.
+- Image paths containing spaces are not supported by the `/image` command parser.
+- No automated tests yet.
+
+## Future improvements
+
+- Migrate to the `google-genai` SDK and make the model name configurable.
+- Include history in image questions.
+- Unit tests for command parsing and image loading.
+- A Streamlit web interface.
